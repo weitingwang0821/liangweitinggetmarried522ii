@@ -414,7 +414,7 @@
                 >
                     <!-- Google 表單標準驗證隱藏參數 -->
                     <input type="hidden" name="fvv" value="1">
-                    <input type="hidden" name="pageHistory" value="0">
+                    <input type="hidden" name="pageHistory" value="0,1">
                     <input type="hidden" name="submit" value="Submit">
                     <!-- 姓名 NAME -->
                     <div>
@@ -514,7 +514,7 @@
                     </div>
 
                     <!-- 參加午宴人數 (成人) GUESTS (下拉選單維持純中文) -->
-                    <div>
+                    <div id="guestCountWrapper">
                         <label for="guestCount" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
                             出席的「成人」人數 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">ADULTS</span> <span class="text-rose-400">*</span>
                         </label>
@@ -551,22 +551,18 @@
                             </select>
                         </div>
 
-                        <!-- 素食人數 VEGETARIAN (下拉選單維持純中文) -->
+                        <!-- 素食需求 VEGETARIAN (與 Google 表單一致改為簡答題) -->
                         <div>
                             <label for="vegCount" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
-                                素食人數 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">VEGETARIAN</span>
+                                是否準備素食？需要幾份呢？ <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">VEGETARIAN</span>
                             </label>
-                            <select 
+                            <input 
+                                type="text" 
                                 id="vegCount" 
                                 name="entry.1887387302" 
+                                placeholder="例如：不需要 / 1 份素食"
                                 class="w-full px-4 py-3 rounded-xl bg-morandi-cream/60 border border-morandi-sand/30 focus:border-morandi-sand focus:bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sand/20 transition-all text-morandi-coffee"
                             >
-                                <option value="">0 位（不需要）</option>
-                                <option value="1">1 位</option>
-                                <option value="2">2 位</option>
-                                <option value="3">3 位</option>
-                                <option value="4">4 位</option>
-                            </select>
                         </div>
 
                         <!-- 是否需要兒童座椅 HIGH CHAIR (下拉選單維持純中文) -->
@@ -660,16 +656,16 @@
             const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-            document.getElementById("days").innerText = String(days).padStart(2, '0');
-            document.getElementById("hours").innerText = String(hours).padStart(2, '0');
-            document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
-            document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+            document.getElementById("days").innerText = String(days).padStart(2, "0");
+            document.getElementById("hours").innerText = String(hours).padStart(2, "0");
+            document.getElementById("minutes").innerText = String(minutes).padStart(2, "0");
+            document.getElementById("seconds").innerText = String(seconds).padStart(2, "0");
         }
 
         updateCountdown();
         setInterval(updateCountdown, 1000);
 
-        // 2. 摺疊式面板 (Accordion) 交通指引互動邏輯
+        // 2. 摺疊面板 (Accordion) 交通指引互動
         const accordionToggle = document.getElementById("accordionToggle");
         const accordionContent = document.getElementById("accordionContent");
 
@@ -682,9 +678,52 @@
             });
         }
 
-        // 3. 智能表單邏輯：僅在「參加午宴人數」大於 0 時顯示飲食需求、素食人數與兒童椅
+        // 3. 智能表單邏輯：
+        //    (a) 選擇「好傷心我無法出席，獻上真誠的祝福」時，隱藏所有出席調查，只留祝福欄位
+        //    (b) 選擇出席時，顯示「出席的成人人數」；成人人數 > 0 時顯示兒童人數、素食與兒童椅
+        const attendanceStatusSelect = document.getElementById("attendanceStatus");
+        const guestCountWrapper = document.getElementById("guestCountWrapper");
         const guestCountSelect = document.getElementById("guestCount");
         const conditionalFields = document.getElementById("conditionalFields");
+
+        function updateAttendanceFields() {
+            const status = attendanceStatusSelect ? attendanceStatusSelect.value : "";
+            const isNotAttending = status === "好傷心我無法出席，獻上真誠的祝福";
+            const messageInput = document.getElementById("message");
+
+            if (isNotAttending) {
+                // 無法出席：隱藏成人人數與條件欄位，取消必填並清空值
+                if (guestCountWrapper) guestCountWrapper.classList.add("hidden");
+                if (guestCountSelect) {
+                    guestCountSelect.required = false;
+                    guestCountSelect.value = "";
+                }
+                if (conditionalFields) conditionalFields.classList.add("hidden");
+                // 自動捲動並聚焦到「給新人的祝福」欄位，方便直接填寫與送出
+                if (messageInput) {
+                    setTimeout(() => {
+                        messageInput.scrollIntoView({ behavior: "smooth", block: "center" });
+                        messageInput.focus();
+                    }, 150);
+                }
+            } else {
+                // 出席（或尚未選擇）：顯示成人人數並設回必填
+                if (guestCountWrapper) guestCountWrapper.classList.remove("hidden");
+                if (guestCountSelect) {
+                    guestCountSelect.required = true;
+                    const count = parseInt(guestCountSelect.value, 10);
+                    if (!isNaN(count) && count > 0) {
+                        if (conditionalFields) conditionalFields.classList.remove("hidden");
+                    } else {
+                        if (conditionalFields) conditionalFields.classList.add("hidden");
+                    }
+                }
+            }
+        }
+
+        if (attendanceStatusSelect) {
+            attendanceStatusSelect.addEventListener("change", updateAttendanceFields);
+        }
 
         if (guestCountSelect && conditionalFields) {
             guestCountSelect.addEventListener("change", () => {
@@ -716,10 +755,31 @@
         }
 
         weddingForm.addEventListener("submit", () => {
+            // 關鍵修正：送出前自動將「空值」的非必填欄位暫時停用，避免送出空字串導致 Google 表單忽略後續欄位
+            const optionalFields = [
+                document.getElementById("dietary"),
+                document.getElementById("vegCount"),
+                document.getElementById("highChair"),
+                document.getElementById("address"),
+                document.getElementById("message")
+            ];
+            optionalFields.forEach((field) => {
+                if (field && field.value.trim() === "") {
+                    field.disabled = true;
+                }
+            });
+
             // 不使用 e.preventDefault()，讓瀏覽器原生將表單 POST 到 hidden_iframe
             submitted = true;
             submitBtn.disabled = true;
             submitBtn.innerText = "傳送中...";
+
+            // 送出後稍待 0.5 秒恢復欄位啟用狀態，方便重新填寫
+            setTimeout(() => {
+                optionalFields.forEach((field) => {
+                    if (field) field.disabled = false;
+                });
+            }, 500);
 
             // 保險計時：若 iframe onload 未觸發，1.8 秒後也顯示成功畫面
             fallbackTimer = setTimeout(() => {
@@ -733,6 +793,8 @@
             resetFormBtn.addEventListener("click", () => {
                 clearTimeout(fallbackTimer);
                 weddingForm.reset();
+                if (guestCountWrapper) guestCountWrapper.classList.remove("hidden");
+                if (guestCountSelect) guestCountSelect.required = true;
                 conditionalFields.classList.add("hidden");
                 submitBtn.disabled = false;
                 submitBtn.innerText = "送出出席回函";
