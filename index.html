@@ -407,12 +407,15 @@
                     id="weddingForm"
                     action="https://docs.google.com/forms/d/e/1FAIpQLScvxYbHzN2lTAnFXa31PEWVyP7FNKqgQVynNXC3-Uup5yf_vQ/formResponse" 
                     method="POST" 
+                    enctype="application/x-www-form-urlencoded"
+                    accept-charset="UTF-8"
                     target="hidden_iframe"
                     class="space-y-6"
                 >
                     <!-- Google 表單標準驗證隱藏參數 -->
                     <input type="hidden" name="fvv" value="1">
                     <input type="hidden" name="pageHistory" value="0">
+                    <input type="hidden" name="submit" value="Submit">
                     <!-- 姓名 NAME -->
                     <div>
                         <label for="guestName" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
@@ -454,17 +457,18 @@
                         >
                             <option value="" disabled selected>請選擇關係</option>
                             <option value="新郎親戚">新郎親戚</option>
-                            <option value="新娘親戚">新娘親戚</option>
                             <option value="新郎朋友">新郎朋友</option>
+                            <option value="新郎同事">新郎同事</option>
+                            <option value="新娘親戚">新娘親戚</option>
                             <option value="新娘朋友">新娘朋友</option>
-                            <option value="共同朋友">共同朋友</option>
+                            <option value="新娘同事">新娘同事</option>
                         </select>
                     </div>
 
                     <!-- 是否需要紙本喜帖 INVITATION (下拉選單維持純中文) -->
                     <div>
                         <label for="needInvite" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
-                            是否需要紙本喜帖 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">INVITATION</span> <span class="text-rose-400">*</span>
+                            是否要收到喜帖 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">INVITATION</span> <span class="text-rose-400">*</span>
                         </label>
                         <select 
                             id="needInvite" 
@@ -475,7 +479,7 @@
                             <option value="" disabled selected>請選擇</option>
                             <option value="好啊寄給我！！！（下一題麻煩填寄送地址）">好啊寄給我！！！（下一題麻煩填寄送地址）</option>
                             <option value="好啊我當天現場拿">好啊我當天現場拿</option>
-                            <option value="不用了，看電子喜帖即可">不用了，看電子喜帖即可</option>
+                            <option value="我不需要謝謝">我不需要謝謝</option>
                         </select>
                     </div>
 
@@ -495,7 +499,7 @@
                     <!-- 是否出席婚禮 ATTENDANCE (下拉選單維持純中文) -->
                     <div>
                         <label for="attendanceStatus" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
-                            是否出席婚禮 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">ATTENDANCE</span> <span class="text-rose-400">*</span>
+                            是否可以參加婚禮呢？ <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">ATTENDANCE</span> <span class="text-rose-400">*</span>
                         </label>
                         <select 
                             id="attendanceStatus" 
@@ -505,14 +509,14 @@
                         >
                             <option value="" disabled selected>請選擇是否出席</option>
                             <option value="我要參加！一起見證幸福時刻">我要參加！一起見證幸福時刻</option>
-                            <option value="遺憾無法出席，祝福你們">遺憾無法出席，祝福你們</option>
+                            <option value="好傷心我無法出席，獻上真誠的祝福">好傷心我無法出席，獻上真誠的祝福</option>
                         </select>
                     </div>
 
-                    <!-- 參加午宴人數 GUESTS (下拉選單維持純中文) -->
+                    <!-- 參加午宴人數 (成人) GUESTS (下拉選單維持純中文) -->
                     <div>
                         <label for="guestCount" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
-                            參加午宴人數 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">GUESTS</span> <span class="text-rose-400">*</span>
+                            出席的「成人」人數 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">ADULTS</span> <span class="text-rose-400">*</span>
                         </label>
                         <select 
                             id="guestCount" 
@@ -521,28 +525,29 @@
                             class="w-full px-4 py-3 rounded-xl bg-morandi-cream/60 border border-morandi-sand/30 focus:border-morandi-sand focus:bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sand/20 transition-all text-morandi-coffee"
                         >
                             <option value="" disabled selected>請選擇人數</option>
-                            <option value="0">0 位（遺憾無法出席）</option>
                             <option value="1">1 位</option>
                             <option value="2">2 位</option>
                             <option value="3">3 位</option>
                             <option value="4">4 位</option>
+                            <option value="5">5 位</option>
                         </select>
                     </div>
 
                     <!-- 智能顯示區塊：只有在參加午宴人數 > 0 時才顯示 -->
                     <div id="conditionalFields" class="smart-field space-y-6 hidden">
-                        <!-- 飲食需求 DIETARY (下拉選單維持純中文) -->
+                        <!-- 出席的「兒童」人數 CHILDREN (下拉選單維持純中文) -->
                         <div>
                             <label for="dietary" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
-                                飲食需求 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">DIETARY</span>
+                                出席的「兒童」人數 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">CHILDREN</span>
                             </label>
                             <select 
                                 id="dietary" 
                                 name="entry.1259066676" 
                                 class="w-full px-4 py-3 rounded-xl bg-morandi-cream/60 border border-morandi-sand/30 focus:border-morandi-sand focus:bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sand/20 transition-all text-morandi-coffee"
                             >
-                                <option value="0">無特殊需求（葷食）</option>
-                                <option value="1">有素食或特殊飲食需求</option>
+                                <option value="">無（不需要）</option>
+                                <option value="1">1 位</option>
+                                <option value="2">2 位</option>
                             </select>
                         </div>
 
@@ -556,7 +561,7 @@
                                 name="entry.1887387302" 
                                 class="w-full px-4 py-3 rounded-xl bg-morandi-cream/60 border border-morandi-sand/30 focus:border-morandi-sand focus:bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sand/20 transition-all text-morandi-coffee"
                             >
-                                <option value="0">0 位</option>
+                                <option value="">0 位（不需要）</option>
                                 <option value="1">1 位</option>
                                 <option value="2">2 位</option>
                                 <option value="3">3 位</option>
@@ -564,17 +569,17 @@
                             </select>
                         </div>
 
-                        <!-- 是否需要兒童椅 HIGH CHAIR (下拉選單維持純中文) -->
+                        <!-- 是否需要兒童座椅 HIGH CHAIR (下拉選單維持純中文) -->
                         <div>
                             <label for="highChair" class="block text-sm font-medium text-morandi-coffee tracking-wider mb-2">
-                                是否需要兒童椅 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">HIGH CHAIR</span>
+                                是否需要兒童座椅 <span class="font-serif text-xs text-morandi-sand ml-1 tracking-widest">HIGH CHAIR</span>
                             </label>
                             <select 
                                 id="highChair" 
                                 name="entry.1945371672" 
                                 class="w-full px-4 py-3 rounded-xl bg-morandi-cream/60 border border-morandi-sand/30 focus:border-morandi-sand focus:bg-white focus:outline-none focus:ring-2 focus:ring-morandi-sand/20 transition-all text-morandi-coffee"
                             >
-                                <option value="0">不需要</option>
+                                <option value="">不需要</option>
                                 <option value="1">需要 1 張</option>
                                 <option value="2">需要 2 張</option>
                             </select>
